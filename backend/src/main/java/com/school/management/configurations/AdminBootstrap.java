@@ -1,0 +1,7 @@
+package com.school.management.configurations;
+import com.school.management.entities.User;import com.school.management.enums.Role;import com.school.management.repositories.UserRepository;import org.springframework.beans.factory.annotation.Value;import org.springframework.boot.ApplicationArguments;import org.springframework.boot.ApplicationRunner;import org.springframework.context.annotation.Profile;import org.springframework.security.crypto.password.PasswordEncoder;import org.springframework.stereotype.Component;
+@Component @Profile("!test") public class AdminBootstrap implements ApplicationRunner {
+ private final UserRepository users;private final PasswordEncoder encoder;private final String email,username,password;
+ public AdminBootstrap(UserRepository users,PasswordEncoder encoder,@Value("${ADMIN_EMAIL:}") String email,@Value("${ADMIN_USERNAME:}") String username,@Value("${ADMIN_PASSWORD:}") String password){this.users=users;this.encoder=encoder;this.email=email;this.username=username;this.password=password;}
+ public void run(ApplicationArguments args){if(email.isBlank()||username.isBlank()||password.isBlank()||users.existsByUsernameIgnoreCase(username))return;User u=new User();u.setFirstName("School");u.setLastName("Administrator");u.setEmail(email);u.setUsername(username);u.setPasswordHash(encoder.encode(password));u.setRole(Role.ADMIN);u.setCreatedBy("bootstrap");users.save(u);}
+}

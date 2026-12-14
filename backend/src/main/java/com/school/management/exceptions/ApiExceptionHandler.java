@@ -1,0 +1,10 @@
+package com.school.management.exceptions;
+import java.time.Instant;import java.util.*;import org.springframework.http.*;import org.springframework.security.authentication.BadCredentialsException;import org.springframework.web.bind.MethodArgumentNotValidException;import org.springframework.web.bind.annotation.*;
+@RestControllerAdvice public class ApiExceptionHandler {
+ @ExceptionHandler(BadCredentialsException.class) ResponseEntity<?> credentials(){return ResponseEntity.status(401).body(Map.of("timestamp",Instant.now(),"status",401,"error","Unauthorized","message","Invalid credentials"));}
+ @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class) ResponseEntity<?> denied(){return ResponseEntity.status(403).body(Map.of("timestamp",Instant.now(),"status",403,"error","Forbidden","message","Insufficient permissions"));}
+ @ExceptionHandler(ResourceNotFoundException.class) ResponseEntity<?> missing(ResourceNotFoundException e){return ResponseEntity.status(404).body(Map.of("timestamp",Instant.now(),"status",404,"error","Not found","message",e.getMessage()));}
+ @ExceptionHandler({IllegalArgumentException.class,IllegalStateException.class}) ResponseEntity<?> business(RuntimeException e){return ResponseEntity.badRequest().body(Map.of("timestamp",Instant.now(),"status",400,"error","Invalid operation","message",e.getMessage()));}
+ @ExceptionHandler(MethodArgumentNotValidException.class) ResponseEntity<?> validation(MethodArgumentNotValidException e){var errors=new LinkedHashMap<String,String>();e.getBindingResult().getFieldErrors().forEach(x->errors.put(x.getField(),x.getDefaultMessage()));return ResponseEntity.badRequest().body(Map.of("timestamp",Instant.now(),"status",400,"error","Validation failed","details",errors));}
+ @ExceptionHandler(Exception.class) ResponseEntity<?> fallback(Exception e){return ResponseEntity.status(500).body(Map.of("timestamp",Instant.now(),"status",500,"error","Internal server error","message","Request could not be processed"));}
+}
