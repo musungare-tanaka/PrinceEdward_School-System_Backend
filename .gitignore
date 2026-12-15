@@ -5,3 +5,7 @@ node_modules/
 .idea/
 *.iml
 *.log
+
+# Next.js generated output
+frontend/.next-stale-*/
+*.tsbuildinfo
